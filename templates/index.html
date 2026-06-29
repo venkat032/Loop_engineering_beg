@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Loop Engineering</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Loop Engineering Demo</h1>
+
+    <input
+        id="question"
+        type="text"
+        placeholder="Enter your question">
+
+    <button onclick="generate()">
+        Generate
+    </button>
+
+    <div id="output"></div>
+
+</div>
+
+<script>
+
+async function generate(){
+
+    const question=document.getElementById("question").value;
+
+    const response=await fetch("/generate",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            question:question
+        })
+
+    });
+
+    const data=await response.json();
+
+    let html="";
+
+    data.iterations.forEach(item=>{
+
+        html += `
+            <div class="card">
+
+                <h2>Iteration ${item.iteration}</h2>
+
+                <p><strong>Score:</strong> ${item.score}</p>
+
+                <p><strong>Feedback:</strong><br>${item.feedback}</p>
+
+            </div>
+        `;
+
+    });
+
+    html += `
+        <div class="final">
+
+            <h2>Final Answer</h2>
+
+            <p>${data.final_answer}</p>
+
+        </div>
+    `;
+
+    document.getElementById("output").innerHTML = html;
+
+}
+
+</script>
+
+</body>
+</html>
